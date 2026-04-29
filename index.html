@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Automation System - Modular Demo</title>
+  <style>
+    :root{
+      --bg:#0b1020;--panel:#101827;--panel2:#162235;--line:#2a3a52;--text:#f5f7fb;--muted:#9aa8ba;
+      --blue:#3b82f6;--green:#10b981;--red:#ef4444;--orange:#f97316;--cyan:#22c7d9;--yellow:#f59e0b;
+      --radius:8px;--side:290px
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+    button,input,select,textarea{font-family:Tahoma,Arial,sans-serif}
+    button{border:0;border-radius:var(--radius);background:var(--blue);color:#fff;padding:9px 12px;font-weight:800;cursor:pointer}
+    button.secondary{background:#22304a;border:1px solid var(--line)}
+    button.good{background:var(--green)}
+    input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:9px}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+    .side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+    [dir=rtl] .side{left:auto;right:0;border-right:0;border-left:1px solid var(--line)}
+    .brand{padding:18px;border-bottom:1px solid var(--line)}.brand b{font-size:21px}.brand small{display:block;color:var(--muted);margin-top:8px;line-height:1.5}
+    .nav{margin:5px 10px;padding:10px;border-radius:var(--radius);color:var(--muted);cursor:pointer}.nav.active,.nav:hover{background:#123158;color:#fff}
+    .main{margin-left:var(--side);min-height:100vh}[dir=rtl] .main{margin-left:0;margin-right:var(--side)}
+    .top{height:64px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+    .content{padding:22px}.page{display:none}.page.active{display:block}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+    .card,.tablebox{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}.card{padding:16px}.head{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    .label{font-size:12px;color:var(--muted)}.value{font-size:26px;font-weight:900;margin-top:7px}.sub{font-size:12px;color:var(--muted);line-height:1.6;margin-top:7px}
+    .green{color:var(--green)}.blue{color:var(--blue)}.orange{color:var(--orange)}.red{color:var(--red)}.cyan{color:var(--cyan)}.yellow{color:var(--yellow)}
+    .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tools>*{width:auto}
+    .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
+    .tablebox{overflow:auto;margin-bottom:16px}table{width:100%;min-width:820px;border-collapse:collapse}th,td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px;text-align:right}th{background:var(--panel2);color:var(--muted);font-size:11px}
+    .badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900}.on{background:rgba(16,185,129,.16);color:var(--green)}.off{background:rgba(239,68,68,.15);color:var(--red)}.mid{background:rgba(249,115,22,.15);color:var(--orange)}
+    .module-card{display:flex;justify-content:space-between;gap:12px;align-items:center}.switch{width:48px;height:26px;background:#334155;border-radius:999px;position:relative;cursor:pointer;flex:0 0 auto}.switch:after{content:"";position:absolute;width:20px;height:20px;top:3px;left:3px;background:#fff;border-radius:50%;transition:.18s}.switch.active{background:var(--green)}.switch.active:after{left:25px}
+    [dir=rtl] .switch:after{left:auto;right:3px}[dir=rtl] .switch.active:after{right:25px}
+    .output{background:#08111f;border:1px solid var(--line);border-radius:var(--radius);padding:14px;line-height:1.8;color:#dbeafe;white-space:pre-wrap}
+    .note{border:1px solid var(--line);background:#0c1627;border-radius:var(--radius);padding:12px;margin:8px 0}.note b{display:block;margin-bottom:6px}.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.lane{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-height:220px}.lane h3{margin:0;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}.lane .note{margin:10px}
+    .menu{display:none}
+    @media(max-width:980px){.side{transform:translateX(-100%);transition:.2s;z-index:20}[dir=rtl] .side{transform:translateX(100%)}.side.open{transform:translateX(0)}.main,[dir=rtl] .main{margin:0}.menu{display:inline-block}.grid,.grid2,.grid3{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.grid,.grid2,.grid3,.form{grid-template-columns:1fr}.content{padding:12px}.top{padding:0 12px}.tools>*{width:100%}}
+  </style>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="brand">
+    <b>AI Automation System</b>
+    <small>Modular demo - Arabic first, English items, Cyprus-ready.</small>
+  </div>
+  <div class="nav active" onclick="go('dashboard',this)">لوحة التحكم</div>
+  <div class="nav" onclick="go('modules',this)">Modules</div>
+  <div class="nav" onclick="go('pos',this)">POS System</div>
+  <div class="nav" onclick="go('tracker',this)">Tracker</div>
+  <div class="nav" onclick="go('boost',this)">Social Boost</div>
+  <div class="nav" onclick="go('alerts',this)">Alerts / Wekan</div>
+  <div class="nav" onclick="go('prompts',this)">Prompt Library</div>
+  <div class="nav" onclick="go('workspace',this)">AI Workspace</div>
+  <div class="nav" onclick="go('writer',this)">AI Writer</div>
+  <div class="nav" onclick="go('implementation',this)">Implementation</div>
+  <div class="nav" onclick="go('roadmap',this)">خطة العمل</div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div class="tools"><button class="secondary menu" onclick="side.classList.toggle('open')">Menu</button><b id="pageTitle">لوحة التحكم</b></div>
+    <div class="tools">
+      <select id="mode" onchange="setMode(this.value)">
+        <option value="DrFone">Dr.Fone Mode</option>
+        <option value="Restaurant">Restaurant Mode</option>
+        <option value="Supermarket">Supermarket Mode</option>
+        <option value="Retail">Retail Mode</option>
+        <option value="Butcher">Butcher / Food Mode</option>
+      </select>
+      <button class="secondary" onclick="exportSnapshot()">Export JSON</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <section class="page active" id="dashboard">
+      <div class="grid">
+        <div class="card"><div class="label">Active Modules</div><div class="value green" id="kModules"></div><div class="sub">Modules enabled for this business mode.</div></div>
+        <div class="card"><div class="label">Open Alerts</div><div class="value orange" id="kAlerts"></div><div class="sub">Tasks requiring owner or staff action.</div></div>
+        <div class="card"><div class="label">Demo Sales</div><div class="value blue" id="kSales"></div><div class="sub">POS sample daily sales.</div></div>
+        <div class="card"><div class="label">Social Posts</div><div class="value cyan" id="kPosts"></div><div class="sub">Boost ideas generated today.</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="label">الفكرة</div>
+          <h2>نظام واحد، Modules متعددة</h2>
+          <p class="sub">بدل packages جامدة، نفعّل أو نوقف POS، Tracker، Social Boost، WhatsApp، CRM، Wekan حسب نوع العمل.</p>
+        </div>
+        <div class="card">
+          <div class="label">أول Pilot</div>
+          <h2>Dr.Fone Mode</h2>
+          <p class="sub">مناسب للتجربة لأنه يجمع POS، صيانة، عملاء، WhatsApp، Social Boost، ومخزون.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="modules">
+      <div class="grid3" id="modulesGrid"></div>
+    </section>
+
+    <section class="page" id="pos">
+      <div class="grid2">
+        <div class="card">
+          <div class="head"><b>POS Quick Sale</b><button onclick="addSale()">Add Sale</button></div>
+          <div class="form" style="padding:16px">
+            <div><label>Item</label><select id="saleItem"></select></div>
+            <div><label>Qty</label><input id="saleQty" type="number" value="1"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">POS هدفه</div>
+          <p class="sub">بيع سريع، مخزون، فواتير، عروض، وتنبيهات نقص. لاحقًا يتحول إلى نظام POS كامل حسب المجال.</p>
+        </div>
+      </div>
+      <div class="tablebox"><div class="head"><b>Inventory / WooCommerce Stock</b><span class="sub">SKU واحد للمنتج أو القطعة، مع stock و reserved للصيانة.</span></div><table><thead><tr><th>SKU</th><th>Type</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Reserved</th><th>Woo ID</th></tr></thead><tbody id="itemsBody"></tbody></table></div>
+      <div class="tablebox"><div class="head"><b>Sales</b></div><table><thead><tr><th>Time</th><th>Item</th><th>Qty</th><th>Total</th></tr></thead><tbody id="salesBody"></tbody></table></div>
+    </section>
+
+    <section class="page" id="tracker">
+      <div class="grid2">
+        <div class="card">
+          <div class="head"><b>Professional Repair Intake</b><button onclick="createRepair()">Create Repair</button></div>
+          <div class="form" style="padding:16px">
+            <div><label>Customer</label><input id="repairCustomer" value="Marios"></div>
+            <div><label>Phone</label><input id="repairPhone" value="+357 99 000000"></div>
+            <div><label>Device Model</label><input id="repairModel" value="Samsung A56"></div>
+            <div><label>IMEI</label><input id="repairImei" value="356789104512340"></div>
+            <div><label>Serial Number</label><input id="repairSerial" value="RF8X56A90CY"></div>
+            <div><label>Part SKU from Stock</label><select id="repairPartSku"></select></div>
+            <div><label>Part Qty</label><input id="repairPartQty" type="number" value="1"></div>
+            <div><label>Technician</label><select id="repairTech"><option>Rami</option><option>Tech 1</option><option>External Lab</option></select></div>
+            <div class="full"><label>Problem</label><textarea id="repairProblem">Screen broken, customer needs diagnosis and repair quote.</textarea></div>
+          </div>
+          <p class="sub">عند إنشاء الصيانة يتم حجز القطعة من stock مباشرة. لاحقًا هذا الحجز يقرأ ويكتب من WooCommerce inventory.</p>
+        </div>
+        <div class="card">
+          <div class="label">WooCommerce + Technician Flow</div>
+          <h2>ربط الصيانة بالمخزون</h2>
+          <p class="sub">كل قطعة صيانة لها SKU و Woo ID. عند استلام الجهاز يتم حجز القطعة من stock، ثم تظهر للفني كـ repair job مع IMEI و Serial.</p>
+          <p class="sub">المرحلة التالية: قراءة المنتجات من WooCommerce API، تحديث stock بعد البيع، وحفظ IMEI/Serial كبيانات صيانة داخل النظام.</p>
+          <div class="label" style="margin-top:14px">WhatsApp template</div>
+          <div class="output" id="waTemplate"></div>
+        </div>
+      </div>
+      <div class="tablebox"><div class="head"><b>Device Units</b><span class="sub">نفس الموديل ممكن يكون quantity أكثر من 1، لكن كل جهاز له IMEI/Serial مستقل.</span></div><table><thead><tr><th>Model SKU</th><th>Model</th><th>Qty</th><th>IMEI</th><th>Serial</th><th>Status</th></tr></thead><tbody id="devicesBody"></tbody></table></div>
+      <div class="tablebox"><div class="head"><b>Repair Jobs</b><span class="sub">الصيانة مرتبطة بالجهاز، القطعة، الفني، والمخزون.</span></div><table><thead><tr><th>ID</th><th>Customer</th><th>Model</th><th>IMEI</th><th>Serial</th><th>Part SKU</th><th>Qty</th><th>Status</th><th>Tech</th><th>Due</th><th>Action</th></tr></thead><tbody id="repairsBody"></tbody></table></div>
+    </section>
+
+    <section class="page" id="boost">
+      <div class="grid2">
+        <div class="card">
+          <div class="head"><b>Social Boost System</b><button onclick="generateBoost()">Generate Boost</button></div>
+          <div class="form" style="padding:16px">
+            <div><label>Language</label><select id="boostLang"><option>Arabic</option><option>English</option></select></div>
+            <div><label>Goal</label><select id="boostGoal"><option>Daily Offer</option><option>Slow Stock</option><option>New Service</option><option>Weekend Campaign</option></select></div>
+            <div class="full"><label>Product / Service</label><input id="boostItem" value="iPhone 13 Screen Protector"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Generated output</div>
+          <div class="output" id="boostOutput"></div>
+        </div>
+      </div>
+      <div class="tablebox"><div class="head"><b>7-Day Content Calendar</b></div><table><thead><tr><th>Day</th><th>Idea</th><th>Channel</th><th>Language</th></tr></thead><tbody id="calendarBody"></tbody></table></div>
+    </section>
+
+    <section class="page" id="alerts">
+      <div class="grid2">
+        <div class="card">
+          <div class="head"><b>Alerts Board</b><button onclick="generateAlerts()">Refresh Alerts</button></div>
+          <p class="sub">كل alert يمكن لاحقًا يتحول إلى Wekan card أو مهمة داخلية.</p>
+        </div>
+        <div class="card">
+          <div class="label">Wekan export preview</div>
+          <div class="output" id="wekanOutput"></div>
+        </div>
+      </div>
+      <div class="tablebox"><table><thead><tr><th>Priority</th><th>Source</th><th>Alert</th><th>Owner</th><th>Status</th></tr></thead><tbody id="alertsBody"></tbody></table></div>
+    </section>
+
+    <section class="page" id="prompts">
+      <div class="grid2">
+        <div class="card">
+          <div class="head"><b>Prompt Library</b><button onclick="buildPrompt()">Build Prompt</button></div>
+          <div class="form" style="padding:16px">
+            <div><label>Business Mode</label><select id="promptMode"><option>Dr.Fone</option><option>Restaurant</option><option>Supermarket</option><option>Retail</option><option>Butcher</option></select></div>
+            <div><label>Use Case</label><select id="promptUse"><option>WhatsApp reply</option><option>Social offer</option><option>Customer follow-up</option><option>Daily manager report</option><option>Low stock alert</option></select></div>
+            <div class="full"><label>Context</label><textarea id="promptContext">Customer asks about Samsung A56 screen repair, stock exists, owner wants Arabic admin note and English customer message.</textarea></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Generated operational prompt</div>
+          <div class="output" id="promptOutput"></div>
+        </div>
+      </div>
+      <div class="tablebox"><div class="head"><b>Reusable Templates</b><span class="sub">Inspired by agent prompt patterns: role, scope, context, action, output format, safety.</span></div><table><thead><tr><th>Template</th><th>Module</th><th>Output</th><th>Language</th><th>Status</th></tr></thead><tbody id="promptsBody"></tbody></table></div>
+    </section>
+
+    <section class="page" id="workspace">
+      <div class="grid2">
+        <div class="card">
+          <div class="label">Workspace idea</div>
+          <h2>Tasks + Knowledge Base + Client Setup</h2>
+          <p class="sub">هذه الطبقة مستوحاة من AppFlowy: كل عميل عنده صفحة setup، قاعدة معرفة، مهام، وتنبيهات مرتبطة بالـ modules. لاحقًا ممكن نربطها مع Wekan أو نبنيها داخل النظام.</p>
+        </div>
+        <div class="card">
+          <div class="label">First client workspace</div>
+          <div class="output" id="workspaceSummary"></div>
+        </div>
+      </div>
+      <div class="kanban" id="workspaceBoard"></div>
+    </section>
+
+    <section class="page" id="writer">
+      <div class="grid2">
+        <div class="card">
+          <div class="head"><b>AI Writer / Smart Editor</b><button onclick="generateWriterDraft()">Generate Draft</button></div>
+          <div class="form" style="padding:16px">
+            <div><label>Document Type</label><select id="writerType"><option>WhatsApp message</option><option>Social campaign</option><option>Offer proposal</option><option>Repair status note</option><option>POS daily report</option></select></div>
+            <div><label>Language</label><select id="writerLang"><option>Arabic + English</option><option>Arabic</option><option>English</option><option>Greek later</option></select></div>
+            <div class="full"><label>Input</label><textarea id="writerInput">Samsung A56 screen replacement, part available, repair can be ready tomorrow, price will be confirmed after inspection.</textarea></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Editable draft</div>
+          <textarea id="writerOutput" style="min-height:310px"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="implementation">
+      <div class="grid3">
+        <div class="card"><div class="label">Pilot</div><div class="value green">Dr.Fone</div><div class="sub">أفضل بداية لأنه يجمع POS + repair + WhatsApp + inventory.</div></div>
+        <div class="card"><div class="label">MVP Time</div><div class="value blue">14-21</div><div class="sub">يوم لنسخة داخلية قابلة للتجربة مع بيانات حقيقية.</div></div>
+        <div class="card"><div class="label">Commercial Demo</div><div class="value orange">30</div><div class="sub">يوم لتجهيز نسخة عرض للمطاعم، السوبرماركت، والمحلات.</div></div>
+      </div>
+      <div class="tablebox"><div class="head"><b>Packages / Activation Plan</b></div><table><thead><tr><th>Package</th><th>Target</th><th>Active Modules</th><th>Estimated Setup</th><th>Monthly Option</th></tr></thead><tbody id="packagesBody"></tbody></table></div>
+      <div class="tablebox"><div class="head"><b>Technical Build Map</b></div><table><thead><tr><th>Layer</th><th>Recommended Choice</th><th>Reason</th><th>Risk</th></tr></thead><tbody id="buildMapBody"></tbody></table></div>
+    </section>
+
+    <section class="page" id="roadmap">
+      <div class="tablebox"><div class="head"><b>30-Day Work Roadmap</b></div><table><thead><tr><th>Week</th><th>Work</th><th>Output</th><th>Time</th></tr></thead><tbody id="roadmapBody"></tbody></table></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const state={
+  mode:'DrFone',
+  modules:[
+    ['WhatsApp System',true],['Tracker System',true],['Offer Generator',true],['Social Boost System',true],
+    ['Alerts Board',true],['Wekan Export',true],['CRM',false],['POS System',true],['WooCommerce Sync',true],['Website Import',false]
+  ],
+  items:[
+    {sku:'DF-ACC-001',type:'Accessory',name:'iPhone 13 Screen Protector',cat:'Accessories',price:8,stock:24,reserved:0,wooId:'WC-1001',mode:'DrFone'},
+    {sku:'DF-ACC-002',type:'Accessory',name:'USB-C Fast Charger',cat:'Accessories',price:18,stock:10,reserved:0,wooId:'WC-1002',mode:'DrFone'},
+    {sku:'DF-PART-IPH12-BAT',type:'Repair Part',name:'iPhone 12 Battery',cat:'Parts',price:29,stock:6,reserved:1,wooId:'WC-2101',mode:'DrFone'},
+    {sku:'DF-PART-A56-SCR',type:'Repair Part',name:'Samsung A56 OLED Screen',cat:'Parts',price:74,stock:5,reserved:0,wooId:'WC-2102',mode:'DrFone'},
+    {sku:'DF-SVC-DIAG',type:'Service',name:'Phone Diagnostic Service',cat:'Repair Service',price:15,stock:999,reserved:0,wooId:'WC-3001',mode:'DrFone'},
+    {sku:'SM-001',type:'Product',name:'Rice 5kg',cat:'Food',price:9.5,stock:40,reserved:0,wooId:'WC-4001',mode:'Supermarket'},
+    {sku:'RS-001',type:'Menu',name:'Chicken Shawarma Meal',cat:'Menu',price:6.5,stock:999,reserved:0,wooId:'WC-5001',mode:'Restaurant'},
+    {sku:'BT-001',type:'Product',name:'Beef Mince 1kg',cat:'Meat',price:12,stock:30,reserved:0,wooId:'WC-6001',mode:'Butcher'}
+  ],
+  sales:[],
+  devices:[
+    {modelSku:'DF-DEV-A56',model:'Samsung A56',qty:5,imei:'356789104512340',serial:'RF8X56A90CY',status:'In repair'},
+    {modelSku:'DF-DEV-A56',model:'Samsung A56',qty:5,imei:'356789104512341',serial:'RF8X56A91CY',status:'Ready'},
+    {modelSku:'DF-DEV-A56',model:'Samsung A56',qty:5,imei:'356789104512342',serial:'RF8X56A92CY',status:'Waiting part'},
+    {modelSku:'DF-DEV-IP12',model:'iPhone 12',qty:2,imei:'359876501230017',serial:'F17DIP1201',status:'Waiting part'}
+  ],
+  repairs:[
+    {id:'R-1001',customer:'Marios',phone:'+357 99 000000',model:'iPhone 12',imei:'359876501230017',serial:'F17DIP1201',partSku:'DF-PART-IPH12-BAT',partQty:1,problem:'Battery weak',status:'Waiting for part',tech:'Rami',due:'Today'},
+    {id:'R-1002',customer:'Ahmad',phone:'+357 96 111111',model:'Samsung A52',imei:'356701889921450',serial:'R58A52CY22',partSku:'DF-PART-A56-SCR',partQty:1,problem:'Screen replacement',status:'Ready for pickup',tech:'Tech 1',due:'Tomorrow'}
+  ],
+  alerts:[],
+  posts:0,
+  promptTemplates:[
+    {name:'Repair WhatsApp Update',module:'Tracker + WhatsApp',output:'Customer message with status and next step',lang:'English customer / Arabic admin',status:'Ready'},
+    {name:'Daily Social Offer',module:'Social Boost',output:'Facebook, Instagram, WhatsApp copy',lang:'Arabic + English',status:'Ready'},
+    {name:'Manager Daily Report',module:'POS + Alerts',output:'Sales, low stock, overdue jobs',lang:'Arabic',status:'Draft'},
+    {name:'Restaurant Menu Boost',module:'POS + Social Boost',output:'Meal offer with upsell',lang:'Arabic + English',status:'Draft'},
+    {name:'Supermarket Low Stock Action',module:'Inventory + Wekan',output:'Task card and reorder message',lang:'English items / Arabic owner',status:'Ready'}
+  ],
+  workspaceTasks:[
+    {lane:'Setup',title:'Connect WooCommerce staging',owner:'Developer',detail:'Products, SKU, stock, and order sync test.'},
+    {lane:'Setup',title:'Import Dr.Fone top items',owner:'Owner',detail:'Accessories, repair parts, services, and sample prices.'},
+    {lane:'Automation',title:'WhatsApp templates approval',owner:'Owner',detail:'Repair received, waiting part, ready pickup, offer broadcast.'},
+    {lane:'Automation',title:'Wekan card mapping',owner:'Developer',detail:'Low stock, overdue repair, daily report, social campaign.'},
+    {lane:'Sales',title:'Build client demo script',owner:'Sales',detail:'Restaurant, supermarket, mobile shop, and butcher examples.'},
+    {lane:'Sales',title:'Prepare pricing sheet',owner:'Owner',detail:'Setup fee, monthly maintenance, add-on modules.'}
+  ],
+  packages:[
+    {name:'Starter Automation',target:'small shop / restaurant',modules:'WhatsApp, offers, alerts, simple tracker',setup:'EUR 350-600',monthly:'EUR 79-149'},
+    {name:'POS + Inventory',target:'supermarket / retail / phone shop',modules:'POS, stock, invoices, low-stock alerts',setup:'EUR 700-1,500',monthly:'EUR 149-299'},
+    {name:'Repair Pro',target:'Dr.Fone / repair companies',modules:'repair tracker, IMEI, parts, WhatsApp, technician tasks',setup:'EUR 1,200-2,500',monthly:'EUR 199-399'},
+    {name:'Business Pro CRM',target:'multi-staff business',modules:'CRM, Wekan, reports, AI writer, dashboard',setup:'EUR 2,500+',monthly:'EUR 399+'}
+  ],
+  buildMap:[
+    {layer:'Website / Store',choice:'WordPress + WooCommerce + WoodMart',reason:'fast commercial launch and familiar admin',risk:'plugin compatibility and speed'},
+    {layer:'POS',choice:'OpenPOS or custom POS module',reason:'barcode, shop counter, stock movement',risk:'must test HPOS and stock sync'},
+    {layer:'Repair Tracker',choice:'RepairBuddy first, custom bridge later',reason:'IMEI, serial, jobs, technicians already close',risk:'needs compatibility test'},
+    {layer:'Automation Core',choice:'Laravel API + queues + scheduler',reason:'clean module permissions and integrations',risk:'requires real backend build'},
+    {layer:'AI Layer',choice:'Prompt library + approval workflow',reason:'safe offers, messages, and reports',risk:'avoid fully automatic customer spam'}
+  ]
+};
+function go(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));el.classList.add('active');pageTitle.textContent=el.textContent;side.classList.remove('open')}
+function activeModules(){return state.modules.filter(m=>m[1]).length}
+function setMode(mode){state.mode=mode;applyModeDefaults();renderAll()}
+function applyModeDefaults(){
+  const on=new Set(['WhatsApp System','Tracker System','Offer Generator','Social Boost System','Alerts Board']);
+  if(['DrFone','Supermarket','Retail','Restaurant','Butcher'].includes(state.mode))on.add('POS System');
+  if(state.mode==='DrFone')on.add('Wekan Export');
+  state.modules=state.modules.map(([n])=>[n,on.has(n)]);
+}
+function toggleModule(name){state.modules=state.modules.map(m=>m[0]===name?[m[0],!m[1]]:m);renderAll()}
+function money(n){return 'EUR '+Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2})}
+function renderModules(){modulesGrid.innerHTML=state.modules.map(([n,on])=>`<div class="card module-card"><div><b>${n}</b><div class="sub">${on?'Active for current setup':'Inactive, can be sold as add-on or later module'}</div></div><div onclick="toggleModule('${n}')" class="switch ${on?'active':''}"></div></div>`).join('')}
+function filteredItems(){return state.items.filter(x=>x.mode===state.mode||state.mode==='Retail'||x.mode==='DrFone')}
+function renderPOS(){let items=filteredItems();itemsBody.innerHTML=items.map(x=>`<tr><td>${x.sku}</td><td>${x.type}</td><td>${x.name}</td><td>${x.cat}</td><td>${money(x.price)}</td><td>${x.stock}</td><td>${x.reserved||0}</td><td>${x.wooId||'-'}</td></tr>`).join('');saleItem.innerHTML=items.filter(x=>x.type!=='Repair Part').map(x=>`<option value="${x.sku}">${x.name} - ${money(x.price)}</option>`).join('');repairPartSku.innerHTML=state.items.filter(x=>x.type==='Repair Part').map(x=>`<option value="${x.sku}">${x.sku} - ${x.name} (${x.stock-x.reserved} available)</option>`).join('');salesBody.innerHTML=state.sales.map(s=>`<tr><td>${s.time}</td><td>${s.name}</td><td>${s.qty}</td><td>${money(s.total)}</td></tr>`).join('')||'<tr><td colspan="4">No sales yet</td></tr>'}
+function addSale(){let item=state.items.find(x=>x.sku===saleItem.value)||filteredItems()[0], qty=+saleQty.value||1;state.sales.unshift({time:new Date().toLocaleTimeString(),name:item.name,qty,total:item.price*qty});item.stock=Math.max(0,item.stock-qty);generateAlerts();renderAll()}
+function renderDevices(){devicesBody.innerHTML=state.devices.map(d=>`<tr><td>${d.modelSku}</td><td>${d.model}</td><td>${d.qty}</td><td>${d.imei}</td><td>${d.serial}</td><td><span class="badge mid">${d.status}</span></td></tr>`).join('')}
+function reservePart(sku,qty){let item=state.items.find(x=>x.sku===sku);if(!item)return false;let available=item.stock-(item.reserved||0);if(available<qty){waTemplate.textContent=`لا يوجد stock كافي للقطعة ${sku}. المتوفر فقط: ${available}`;return false}item.reserved=(item.reserved||0)+qty;return true}
+function renderTracker(){renderDevices();repairsBody.innerHTML=state.repairs.map(r=>`<tr><td>${r.id}</td><td>${r.customer}</td><td>${r.model}</td><td>${r.imei}</td><td>${r.serial}</td><td>${r.partSku}</td><td>${r.partQty}</td><td><span class="badge mid">${r.status}</span></td><td>${r.tech}</td><td>${r.due}</td><td><button class="secondary" onclick="makeWhatsAppById('${r.id}')">WhatsApp</button></td></tr>`).join('');if(!waTemplate.textContent)waTemplate.textContent='اختر طلب صيانة لتوليد رسالة WhatsApp جاهزة.'}
+function createRepair(){let qty=+repairPartQty.value||1,sku=repairPartSku.value;if(!reservePart(sku,qty)){renderAll();return}let id='R-'+Math.floor(1000+Math.random()*9000);state.repairs.unshift({id,customer:repairCustomer.value,phone:repairPhone.value,model:repairModel.value,imei:repairImei.value,serial:repairSerial.value,partSku:sku,partQty:qty,problem:repairProblem.value,status:'Received / Part reserved',tech:repairTech.value,due:'Today'});state.devices.unshift({modelSku:'DF-DEV-'+repairModel.value.replaceAll(' ','-').toUpperCase(),model:repairModel.value,qty:1,imei:repairImei.value,serial:repairSerial.value,status:'In repair'});waTemplate.textContent=`Repair ${id} created. Part ${sku} reserved from WooCommerce-ready stock.`;renderAll()}
+function addRepair(){createRepair()}
+function makeWhatsAppById(id){let r=state.repairs.find(x=>x.id===id);if(!r)return;makeWhatsApp(r.customer,r.model,r.status,r.imei)}
+function makeWhatsApp(customer,device,status,imei){waTemplate.textContent=`Hello ${customer}, your ${device} repair status is: ${status}. IMEI: ${imei}. We will update you as soon as it is ready. - Dr.Fone`;state.posts++;renderAll()}
+function generateBoost(){let lang=boostLang.value,item=boostItem.value,goal=boostGoal.value;if(lang==='Arabic'){boostOutput.textContent=`🔥 عرض ${goal}\\nاليوم عند Dr.Fone: ${item}\\nراسلنا الآن على واتساب واحصل على أفضل سعر.\\n#DrFone #Cyprus #MobileRepair`}else{boostOutput.textContent=`🔥 ${goal}\\nToday at Dr.Fone: ${item}\\nMessage us on WhatsApp and get the best deal.\\n#DrFone #Cyprus #MobileRepair`}state.posts++;renderAll()}
+function renderCalendar(){let ideas=['Offer post','Customer trust post','Before/after repair','Fast service reminder','Accessory bundle','Weekend campaign','WhatsApp reminder'];calendarBody.innerHTML=ideas.map((x,i)=>`<tr><td>Day ${i+1}</td><td>${x}</td><td>Facebook / Instagram / WhatsApp</td><td>Arabic + English</td></tr>`).join('')}
+function generateAlerts(){state.alerts=[];state.items.filter(i=>i.stock<12&&i.stock<900).forEach(i=>state.alerts.push({p:'High',src:'Woo/POS',msg:`Low stock: ${i.sku} - ${i.name}`,owner:'Owner',st:'Open'}));state.items.filter(i=>(i.reserved||0)>0).forEach(i=>state.alerts.push({p:'Medium',src:'Repair Stock',msg:`Reserved for repairs: ${i.sku} x ${i.reserved}`,owner:'Technician',st:'Open'}));state.repairs.filter(r=>r.status!=='Ready for pickup').forEach(r=>state.alerts.push({p:'Medium',src:'Tracker',msg:`Follow repair ${r.id}: ${r.model} / IMEI ${r.imei}`,owner:r.tech||'Technician',st:'Open'}));renderAll()}
+function renderAlerts(){alertsBody.innerHTML=state.alerts.map(a=>`<tr><td>${a.p}</td><td>${a.src}</td><td>${a.msg}</td><td>${a.owner}</td><td><span class="badge on">${a.st}</span></td></tr>`).join('')||'<tr><td colspan="5">No alerts</td></tr>';wekanOutput.textContent=state.alerts.map(a=>`[${a.p}] ${a.msg} -> ${a.owner}`).join('\\n')||'No Wekan cards to export yet.'}
+function renderPrompts(){promptsBody.innerHTML=state.promptTemplates.map(p=>`<tr><td>${p.name}</td><td>${p.module}</td><td>${p.output}</td><td>${p.lang}</td><td><span class="badge ${p.status==='Ready'?'on':'mid'}">${p.status}</span></td></tr>`).join('');if(!promptOutput.textContent)buildPrompt()}
+function buildPrompt(){let mode=promptMode.value,use=promptUse.value,context=promptContext.value;promptOutput.textContent=`Role: You are the AI Automation System assistant for ${mode}.\nScope: Generate only practical business output for ${use}.\nContext: ${context}\nRules:\n1. Owner/admin notes can be Arabic.\n2. Customer-facing item names and messages should support English.\n3. Do not send automatically; create an approval-ready draft.\n4. Include the next action for staff.\nOutput format:\n- Arabic owner summary\n- English customer message\n- Wekan/CRM task if follow-up is needed`;}
+function renderWorkspace(){let lanes=['Setup','Automation','Sales'];workspaceBoard.innerHTML=lanes.map(l=>`<div class="lane"><h3>${l}</h3>${state.workspaceTasks.filter(t=>t.lane===l).map(t=>`<div class="note"><b>${t.title}</b><div class="sub">${t.detail}</div><div class="label">Owner: ${t.owner}</div></div>`).join('')}</div>`).join('');workspaceSummary.textContent=`Client: Dr.Fone pilot\nMode: ${state.mode}\nWorkspace sections:\n- Setup checklist\n- Knowledge base\n- Automation approvals\n- Sales demo tasks\n- Wekan export\n\nOpen tasks: ${state.workspaceTasks.length}`;}
+function generateWriterDraft(){let lang=writerLang.value,input=writerInput.value;let ar=`ملاحظة لصاحب العمل:\n${input}\nالإجراء المقترح: راجع السعر النهائي، ثم أرسل تحديث للزبون بعد موافقة الفني.`;let en=`Customer message:\nHello, we checked your request: ${input}\nWe will confirm the final price after inspection and update you before any repair starts.`;if(lang==='Arabic')writerOutput.value=ar;else if(lang==='English')writerOutput.value=en;else writerOutput.value=`${ar}\n\n${en}`;}
+function renderWriter(){if(!writerOutput.value)generateWriterDraft()}
+function renderImplementation(){packagesBody.innerHTML=state.packages.map(p=>`<tr><td>${p.name}</td><td>${p.target}</td><td>${p.modules}</td><td>${p.setup}</td><td>${p.monthly}</td></tr>`).join('');buildMapBody.innerHTML=state.buildMap.map(x=>`<tr><td>${x.layer}</td><td>${x.choice}</td><td>${x.reason}</td><td>${x.risk}</td></tr>`).join('')}
+function renderRoadmap(){roadmapBody.innerHTML=[['Week 1','Master plan + Dr.Fone demo','Working local demo','5-7 days'],['Week 2','POS basic + tracker','Internal pilot','5-7 days'],['Week 3','Social Boost + alerts','Sales-ready demo','3-5 days'],['Week 4','Client offer + pricing','Commercial package','2-3 days']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}
+function exportSnapshot(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ai-automation-system-snapshot.json';a.click()}
+function renderDashboard(){kModules.textContent=activeModules();kAlerts.textContent=state.alerts.length;kSales.textContent=money(state.sales.reduce((s,x)=>s+x.total,0));kPosts.textContent=state.posts}
+function renderAll(){renderDashboard();renderModules();renderPOS();renderTracker();renderCalendar();renderAlerts();renderPrompts();renderWorkspace();renderWriter();renderImplementation();renderRoadmap()}
+function openInitialPage(){let id=new URLSearchParams(location.search).get('page')||location.hash.replace('#','');if(!id)return;let nav=[...document.querySelectorAll('.nav')].find(n=>(n.getAttribute('onclick')||'').includes(`'${id}'`));if(nav)go(id,nav)}
+applyModeDefaults();generateAlerts();renderAll();openInitialPage();
+</script>
+</body>
+</html>
